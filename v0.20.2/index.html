@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+// A program file here is stored gzipped, because GitHub refuses files over 100 MB. It is unpacked as it is asked for.
+;(() => {
+  const packed = new Set(["wordcraft-web-e74d12a02f9890ce_bg.wasm"].map((name) => new URL(name, globalThis.location.href).pathname));
+  const real = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input, globalThis.location.href);
+    if (url.origin !== globalThis.location.origin || !packed.has(url.pathname)) return real.call(globalThis, input, init);
+    return real.call(globalThis, url.pathname + '.gz', init).then((r) => (r.ok
+      ? new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } })
+      : r));
+  };
+})();
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>WordCraft</title>
+  <link rel="icon" href="./wordcraft-fa59e09a3f921e03.ico" integrity="sha384-99DzWb82rFgkdw7hjKziyDQaHbMTklb9MWeLKF7LcVUnq80H4nDrc/pjHJtAj/AA"/>
+  
+<script type="module">
+import init, * as bindings from './wordcraft-web-e74d12a02f9890ce.js';
+const wasm = await init({ module_or_path: './wordcraft-web-e74d12a02f9890ce_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e6e6e6; }
+    #wordcraft_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #wordcraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #555; font: 14px system-ui, sans-serif; pointer-events: none; }
+  </style>
+<link rel="modulepreload" href="./wordcraft-web-e74d12a02f9890ce.js" crossorigin="anonymous" integrity="sha384-+1lUgM1O2As+XTOCQdQW0VZm6szj15UUi+yFR7a5S8eRxY4H6EnCfcSxIrddg9nq"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"></head>
+<body>
+  <canvas id="wordcraft_canvas"></canvas>
+  <div id="wordcraft_loading">Loading WordCraft&hellip;</div>
+</body>
+</html>
